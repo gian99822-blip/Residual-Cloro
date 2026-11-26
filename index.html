@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#0077b6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Cloro Residual">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Calculadora de cloro residual para agua potable">
+    <title>💧 Cloro Residual en Agua</title>
+
+    <link rel="manifest" href='data:application/manifest+json,{"name":"Cloro Residual en Agua","short_name":"CloroResidual","start_url":".","display":"standalone","background_color":"#48cae4","theme_color":"#0077b6","description":"Calculadora de cloro residual para agua potable","orientation":"portrait","icons":[{"src":"data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22><rect width=%22512%22 height=%22512%22 rx=%22100%22 fill=%22%230077b6%22/><text x=%22256%22 y=%22330%22 font-size=%22260%22 text-anchor=%22middle%22>💧</text></svg>","sizes":"512x512","type":"image/svg+xml","purpose":"any maskable"},{"src":"data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 192 192%22><rect width=%22192%22 height=%22192%22 rx=%2240%22 fill=%22%230077b6%22/><text x=%2296%22 y=%22125%22 font-size=%22100%22 text-anchor=%22middle%22>💧</text></svg>","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            height: 100%;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(180deg, #48cae4 0%, #00b4d8 100%);
+            min-height: 100vh;
+            padding: 16px 12px;
+            padding-top: calc(16px + env(safe-area-inset-top));
+            padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .app-container {
+            background: #ffffff;
+            width: 100%;
+            max-width: 460px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #023e8a 0%, #0077b6 100%);
+            color: white;
+            padding: 26px 20px 22px;
+            text-align: center;
+        }
+        .header h1 {
+            font-size: 1.65rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+        .header p {
+            font-size: 0.95rem;
+            opacity: 0.95;
+            font-weight: 400;
+        }
+
+        /* BODY */
+        .body {
+            padding: 22px 20px 10px;
+        }
+
+        .field {
+            margin-bottom: 18px;
+        }
+        .field label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #023e8a;
+            margin-bottom: 8px;
+        }
+        .field label .icon {
+            margin-right: 4px;
+        }
+
+        .field select,
+        .field input {
+            width: 100%;
+            padding: 13px 14px;
+            font-size: 1rem;
+            border: 1.5px solid #bde0fe;
+            border-radius: 10px;
+            background: #f8fcff;
+            color: #1a1a1a;
+            font-family: inherit;
+            transition: all 0.2s;
+        }
+        .field select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%230077b6' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            padding-right: 40px;
+        }
+        .field select:focus,
+        .field input:focus {
+            outline: none;
+            border-color: #0077b6;
+            background: #ffffff;
+            box-shadow: 0 0 0 3px rgba(0,119,182,0.15);
+        }
+
+        /* Toggle modo */
+        .mode-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+        .mode-btn {
+            padding: 13px 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            border-radius: 10px;
+            border: 1.5px solid #0077b6;
+            background: white;
+            color: #0077b6;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            font-family: inherit;
+        }
+        .mode-btn.active {
+            background: #0077b6;
+            color: white;
+        }
+
+        /* Result box */
+        .result-box {
+            background: #caf0f8;
+            border: 1.5px solid #90e0ef;
+            border-radius: 14px;
+            padding: 22px 20px 18px;
+            text-align: center;
+            margin-top: 6px;
+            margin-bottom: 18px;
+        }
+        .result-box .label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #023e8a;
+            margin-bottom: 8px;
+        }
+        .result-box .value {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: #023e8a;
+            line-height: 1;
+            margin-bottom: 4px;
+        }
+        .result-box .unit {
+            font-size: 1.1rem;
+            color: #0077b6;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            background: #d8f3dc;
+            color: #2d6a4f;
+        }
+        .badge.warning { background: #fff3cd; color: #856404; }
+        .badge.danger { background: #f8d7da; color: #721c24; }
+
+        /* Info box */
+        .info-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffc107;
+            border-radius: 8px;
+            padding: 14px 16px;
+            margin-top: 4px;
+            margin-bottom: 10px;
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: #5d4e00;
+        }
+        .info-box strong { color: #023e8a; }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 10px 20px 22px;
+            font-size: 0.82rem;
+            color: #6c757d;
+            line-height: 1.5;
+        }
+
+        /* Install banner */
+        .install-banner {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #023e8a;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 30px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            gap: 10px;
+            z-index: 1000;
+            max-width: 92%;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+        }
+        .install-banner.show { display: flex; }
+        .install-banner .close-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-left: 8px;
+        }
+
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <header class="header">
+        <h1>💧 Cloro Residual en Agua</h1>
+        <p>Calculadora para agua potable</p>
+    </header>
+
+    <div class="body">
+        <!-- Producto -->
+        <div class="field">
+            <label><span class="icon">🧪</span> Tipo de producto</label>
+            <select id="producto" onchange="actualizarProducto()">
+                <option value="5_1.05">Hipoclorito de Sodio (NaClO) - Lavandina 5%</option>
+                <option value="10_1.15">Hipoclorito de Sodio (NaClO) - Comercial 10%</option>
+                <option value="12_1.2">Hipoclorito de Sodio (NaClO) - Industrial 12%</option>
+                <option value="35_1.0">Hipoclorito de Calcio (Ca(ClO)₂) - Comercial 35%</option>
+                <option value="65_1.0">Hipoclorito de Calcio (Ca(ClO)₂) - HTH 65%</option>
+                <option value="70_1.0">Hipoclorito de Calcio (Ca(ClO)₂) - HTH 70%</option>
+            </select>
+        </div>
+
+        <!-- % Cloro disponible (siempre visible) -->
+        <div class="field">
+            <label><span class="icon">📊</span> % de Cloro disponible</label>
+            <input type="number" id="cloroDisponible" inputmode="decimal" step="0.1" min="0" max="100" value="5" oninput="calcular()">
+        </div>
+
+        <!-- Densidad (siempre visible) -->
+        <div class="field">
+            <label><span class="icon">⚖️</span> Densidad del producto (g/mL)</label>
+            <input type="number" id="densidadProducto" inputmode="decimal" step="0.01" min="0" max="3" value="1.05" oninput="calcular()">
+        </div>
+
+        <!-- Modo -->
+        <div class="field">
+            <label><span class="icon">🔄</span> Modo de cálculo</label>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="btnModo1" onclick="cambiarModo(1)">Dosis necesaria</button>
+                <button class="mode-btn" id="btnModo2" onclick="cambiarModo(2)">Residual resultante</button>
+            </div>
+        </div>
+
+        <!-- Inputs Modo 1 -->
+        <div id="modo1Inputs">
+            <div class="field">
+                <label><span class="icon">🪣</span> Volumen del tanque (litros)</label>
+                <input type="number" id="volumen1" inputmode="decimal" step="0.1" placeholder="Ej: 1000" value="1000" oninput="calcular()">
+            </div>
+            <div class="field">
+                <label><span class="icon">🎯</span> Residual deseado (ppm)</label>
+                <input type="number" id="residual1" inputmode="decimal" step="0.1" placeholder="Ej: 0.5" value="1" oninput="calcular()">
+            </div>
+        </div>
+
+        <!-- Inputs Modo 2 -->
+        <div id="modo2Inputs" class="hidden">
+            <div class="field">
+                <label><span class="icon">🪣</span> Volumen del tanque (litros)</label>
+                <input type="number" id="volumen2" inputmode="decimal" step="0.1" placeholder="Ej: 1000" oninput="calcular()">
+            </div>
+            <div class="field">
+                <label><span class="icon">⚖️</span> Masa de producto agregado (gramos)</label>
+                <input type="number" id="masa2" inputmode="decimal" step="0.1" placeholder="Ej: 20" oninput="calcular()">
+            </div>
+        </div>
+
+        <!-- Resultado -->
+        <div class="result-box">
+            <div class="label" id="resultLabel">Dosis de producto a aplicar</div>
+            <div class="value" id="resultValue">19.05</div>
+            <div class="unit" id="resultUnit">mL</div>
+            <div class="badge" id="resultBadge">✅ Aceptable (desinfección)</div>
+        </div>
+
+        <!-- Info OMS -->
+        <div class="info-box">
+            📘 <strong>Referencia OMS:</strong> El cloro residual libre recomendado en el punto de consumo es de <strong>0.2 a 0.5 mg/L (ppm)</strong>. Para desinfección inicial del tanque se recomienda 2-5 ppm con 30 min de contacto. Valores &lt;0.2 ppm son inseguros; valores &gt;5 ppm pueden afectar el sabor.
+        </div>
+    </div>
+
+    <div class="footer">
+        Fórmula: Dosis = (V × C) / (% × 10)<br>
+        © Calculadora de Cloro Residual
+    </div>
+</div>
+
+<!-- Banner de instalación -->
+<button class="install-banner" id="installBanner" onclick="instalarApp()">
+    <span>📲</span>
+    <span>Instalar App</span>
+    <span class="close-btn" onclick="event.stopPropagation(); cerrarBanner()">✕</span>
+</button>
+
+<script>
+    let modoActual = 1;
+    let deferredPrompt = null;
+
+    // Capturar evento de instalación PWA
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('installBanner').classList.add('show');
+    });
+
+    window.addEventListener('appinstalled', () => {
+        document.getElementById('installBanner').classList.remove('show');
+        deferredPrompt = null;
+    });
+
+    function cerrarBanner() {
+        document.getElementById('installBanner').classList.remove('show');
+    }
+
+    function instalarApp() {
+        if (deferredPrompt) {
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(() => {
+                deferredPrompt = null;
+                document.getElementById('installBanner').classList.remove('show');
+            });
+        } else {
+            const ua = navigator.userAgent.toLowerCase();
+            if (ua.includes('iphone') || ua.includes('ipad')) {
+                alert('📲 Para instalar en iPhone:\n\n1. Toca el botón "Compartir" (cuadrado con flecha ↑) en Safari\n2. Desplaza hacia abajo y toca "Agregar a pantalla de inicio"\n3. Toca "Agregar"');
+            } else {
+                alert('📲 Para instalar en Android:\n\n1. Toca el menú (⋮) en Chrome\n2. Selecciona "Instalar aplicación" o "Agregar a pantalla de inicio"\n3. Confirma la instalación');
+            }
+        }
+    }
+
+    function actualizarProducto() {
+        const val = document.getElementById('producto').value;
+        const [c, d] = val.split('_');
+        
+        // Autocompletar campos pero permitir edición manual
+        document.getElementById('cloroDisponible').value = c;
+        document.getElementById('densidadProducto').value = d;
+        
+        calcular();
+    }
+
+    function cambiarModo(modo) {
+        modoActual = modo;
+        document.getElementById('btnModo1').classList.toggle('active', modo === 1);
+        document.getElementById('btnModo2').classList.toggle('active', modo === 2);
+        document.getElementById('modo1Inputs').classList.toggle('hidden', modo !== 1);
+        document.getElementById('modo2Inputs').classList.toggle('hidden', modo !== 2);
+        calcular();
+    }
+
+    function calcular() {
+        const cloroActual = parseFloat(document.getElementById('cloroDisponible').value) || 0;
+        const densidadActual = parseFloat(document.getElementById('densidadProducto').value) || 1;
+
+        const label = document.getElementById('resultLabel');
+        const value = document.getElementById('resultValue');
+        const unit = document.getElementById('resultUnit');
+        const badge = document.getElementById('resultBadge');
+
+        if (modoActual === 1) {
+            const v = parseFloat(document.getElementById('volumen1').value) || 0;
+            const c = parseFloat(document.getElementById('residual1').value) || 0;
+
+            label.textContent = 'Dosis de producto a aplicar';
+
+            if (v > 0 && c > 0 && cloroActual > 0) {
+                // Masa (g) = (V × C) / (% × 10)
+                const masa = (v * c) / (cloroActual * 10);
+                const volumenMl = masa / densidadActual;
+
+                value.textContent = volumenMl.toFixed(2);
+                unit.textContent = 'mL';
+
+                if (c < 0.2) {
+                    badge.className = 'badge danger';
+                    badge.textContent = '⚠️ Insuficiente (< 0.2 ppm)';
+                } else if (c <= 0.5) {
+                    badge.className = 'badge';
+                    badge.textContent = '✅ Óptimo (consumo)';
+                } else if (c <= 5) {
+                    badge.className = 'badge warning';
+                    badge.textContent = '✅ Aceptable (desinfección)';
+                } else {
+                    badge.className = 'badge danger';
+                    badge.textContent = '🚫 Excesivo (> 5 ppm)';
+                }
+            } else {
+                value.textContent = '0.00';
+                unit.textContent = 'mL';
+                badge.className = 'badge';
+                badge.textContent = '—';
+            }
+        } else {
+            const v = parseFloat(document.getElementById('volumen2').value) || 0;
+            const m = parseFloat(document.getElementById('masa2').value) || 0;
+
+            label.textContent = 'Residual resultante';
+
+            if (v > 0 && m > 0 && cloroActual > 0) {
+                // C (ppm) = (Masa × % × 10) / V
+                const ppm = (m * cloroActual * 10) / v;
+
+                value.textContent = ppm.toFixed(2);
+                unit.textContent = 'ppm (mg/L)';
+
+                if (ppm < 0.2) {
+                    badge.className = 'badge danger';
+                    badge.textContent = '⚠️ Insuficiente';
+                } else if (ppm <= 0.5) {
+                    badge.className = 'badge';
+                    badge.textContent = '✅ Óptimo (consumo)';
+                } else if (ppm <= 5) {
+                    badge.className = 'badge warning';
+                    badge.textContent = '✅ Aceptable (desinfección)';
+                } else {
+                    badge.className = 'badge danger';
+                    badge.textContent = '🚫 Excesivo';
+                }
+            } else {
+                value.textContent = '0.00';
+                unit.textContent = 'ppm';
+                badge.className = 'badge';
+                badge.textContent = '—';
+            }
+        }
+    }
+
+    // Service Worker inline para funcionamiento offline
+    if ('serviceWorker' in navigator) {
+        const swCode = `
+            const CACHE = 'cloro-residual-v1';
+            self.addEventListener('install', e => {
+                self.skipWaiting();
+                e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./'])));
+            });
+            self.addEventListener('activate', e => {
+                e.waitUntil(self.clients.claim());
+            });
+            self.addEventListener('fetch', e => {
+                e.respondWith(
+                    caches.match(e.request).then(r => r || fetch(e.request).then(resp => {
+                        const clone = resp.clone();
+                        caches.open(CACHE).then(c => c.put(e.request, clone));
+                        return resp;
+                    }).catch(() => caches.match('./')))
+                );
+            });
+        `;
+        const blob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    // Inicializar
+    actualizarProducto();
+</script>
+
+</body>
+</html>
